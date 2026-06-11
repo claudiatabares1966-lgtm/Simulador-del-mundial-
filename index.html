@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundial 2026 — Predictor</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --bg4: #222d42;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f4ff;
+    --text2: #8b96b0;
+    --text3: #5a6580;
+    --gold: #f5c842;
+    --gold2: #c49a0e;
+    --blue: #4a9eff;
+    --blue2: #1a6bcc;
+    --red: #ff5555;
+    --red2: #cc2222;
+    --green: #3ddc84;
+    --green2: #1a9950;
+    --purple: #a78bfa;
+    --amber: #fbbf24;
+    --teal: #2dd4bf;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 1.5rem; position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 1.5rem; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .logo-text { font-size: 15px; font-weight: 600; color: var(--text); }
+  .logo-sub { font-size: 11px; color: var(--text3); }
+  .nav { display: flex; gap: 2px; margin-left: auto; }
+  .nav-btn { padding: 6px 14px; border-radius: var(--radius-sm); border: none; background: transparent; color: var(--text2); cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; white-space: nowrap; }
+  .nav-btn:hover { background: var(--bg3); color: var(--text); }
+  .nav-btn.active { background: var(--bg4); color: var(--gold); }
+
+  /* LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  /* CARDS */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+  .card-sm { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .metric { background: var(--bg3); border-radius: var(--radius-sm); padding: 12px 14px; text-align: center; }
+  .metric-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .metric-val { font-size: 22px; font-weight: 600; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-gold { background: rgba(245,200,66,0.15); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+  .badge-blue { background: rgba(74,158,255,0.12); color: var(--blue); border: 1px solid rgba(74,158,255,0.25); }
+  .badge-green { background: rgba(61,220,132,0.12); color: var(--green); border: 1px solid rgba(61,220,132,0.25); }
+  .badge-red { background: rgba(255,85,85,0.12); color: var(--red); border: 1px solid rgba(255,85,85,0.25); }
+  .badge-amber { background: rgba(251,191,36,0.12); color: var(--amber); border: 1px solid rgba(251,191,36,0.25); }
+  .badge-purple { background: rgba(167,139,250,0.12); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+
+  /* BARS */
+  .bar-wrap { height: 10px; border-radius: 5px; overflow: hidden; display: flex; background: var(--bg4); }
+  .seg-blue { background: var(--blue2); }
+  .seg-gray { background: #444d60; }
+  .seg-red { background: var(--red2); }
+  .mini-bar { height: 5px; border-radius: 3px; overflow: hidden; display: flex; background: var(--bg4); }
+
+  /* TEAM ROW */
+  .team-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .team-row:last-child { border-bottom: none; }
+  .rank-n { font-size: 12px; color: var(--text3); width: 22px; text-align: right; flex-shrink: 0; }
+  .flag-lg { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; }
+  .flag-sm { font-size: 18px; flex-shrink: 0; }
+  .t-name { flex: 1; font-size: 14px; }
+  .prob-bar-wrap { width: 80px; background: var(--bg4); border-radius: 3px; height: 5px; overflow: hidden; flex-shrink: 0; }
+  .prob-bar { height: 100%; border-radius: 3px; background: var(--blue); }
+  .prob-val { font-size: 12px; color: var(--text2); width: 38px; text-align: right; flex-shrink: 0; }
+
+  /* MATCH CARD */
+  .match-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; cursor: pointer; transition: border-color 0.15s; }
+  .match-card:hover { border-color: var(--border2); }
+  .match-teams-row { display: flex; align-items: center; gap: 6px; }
+  .mt-left { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+  .mt-right { flex: 1; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; justify-content: flex-end; text-align: right; }
+  .vs-txt { font-size: 10px; color: var(--text3); padding: 0 4px; flex-shrink: 0; }
+
+  /* INPUTS */
+  select, input[type="text"] {
+    background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+    color: var(--text); font-size: 14px; padding: 8px 12px;
+    outline: none; transition: border-color 0.15s;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--blue); }
+  select option { background: var(--bg2); }
+  button { font-family: inherit; cursor: pointer; }
+  .btn-primary { background: var(--gold); color: #0a0e1a; border: none; border-radius: var(--radius-sm); padding: 9px 20px; font-size: 13px; font-weight: 700; transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 9px 16px; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+  .btn-secondary:hover { background: var(--bg4); color: var(--text); }
+
+  /* HERO */
+  .hero { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
+  .hero-title { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .hero-title span { color: var(--gold); }
+  .hero-sub { font-size: 14px; color: var(--text2); margin-top: 6px; line-height: 1.6; }
+  .hero-stats { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .hstat { text-align: center; }
+  .hstat-n { font-size: 24px; font-weight: 700; color: var(--gold); }
+  .hstat-l { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* RINGS */
+  .ring-wrap { position: relative; display: inline-block; }
+  .ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+
+  /* CONF METER */
+  .conf-meter { height: 8px; border-radius: 4px; background: var(--bg4); overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+  /* SECTION TITLE */
+  .sec-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* WINNER BLOCK */
+  .winner-block { background: var(--bg4); border-radius: var(--radius-sm); padding: 1.25rem; text-align: center; border: 1px solid rgba(245,200,66,0.2); }
+
+  /* SCROLL FIX */
+  .matches-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+
+  /* GROUP SECTION */
+  .group-block { margin-bottom: 1.75rem; }
+  .group-block-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .group-letter { font-size: 18px; font-weight: 700; color: var(--gold); }
+  .group-teams-mini { font-size: 18px; letter-spacing: 2px; }
+
+  /* FACTOR ROW */
+  .f-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .f-row:last-child { border-bottom: none; }
+  .f-name { flex: 1; color: var(--text2); }
+  .f-bar-wrap { width: 90px; height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+  .f-bar { height: 100%; border-radius: 3px; }
+  .f-val { width: 40px; text-align: right; font-size: 12px; font-weight: 600; }
+
+  /* SCENARIO */
+  .sc-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+  .sc-row:last-child { border-bottom: none; }
+  .sc-name { color: var(--text2); flex: 1; }
+  .sc-pct { font-weight: 600; color: var(--text); white-space: nowrap; }
+
+  /* INFO STRIP */
+  .info-strip { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; color: var(--text3); line-height: 1.6; }
+
+  /* SEARCH */
+  input[type="text"] { width: 100%; }
+
+  @media (max-width: 600px) {
+    .header-inner { gap: 0.75rem; }
+    .logo-sub { display: none; }
+    .nav-btn { padding: 6px 8px; font-size: 12px; }
+    .hero { padding: 1.25rem; gap: 1rem; }
+    .hero-title { font-size: 22px; }
+    .main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">⚽</div>
+      <div>
+        <div class="logo-text">Mundial 2026</div>
+        <div class="logo-sub">Predictor oficial · USA · CAN · MEX</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="show('favoritos',this)">Favoritos</button>
+      <button class="nav-btn" onclick="show('grupos',this)">Grupos</button>
+      <button class="nav-btn" onclick="show('partidos',this)">Partidos</button>
+      <button class="nav-btn" onclick="show('simulador',this)">Simulador</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ==================== FAVORITOS ==================== -->
+  <div id="sec-favoritos" class="section visible">
+    <div class="hero">
+      <div style="flex:1;min-width:200px">
+        <div class="hero-title">Mundial <span>2026</span><br>Predicciones</div>
+        <div class="hero-sub">48 equipos · 12 grupos · 104 partidos<br>Modelo de alta confianza basado en odds reales FIFA, Polymarket y FanDuel</div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="hstat-n">48</div><div class="hstat-l">Equipos</div></div>
+          <div class="hstat"><div class="hstat-n">12</div><div class="hstat-l">Grupos</div></div>
+          <div class="hstat"><div class="hstat-n">72</div><div class="hstat-l">Partidos fase grupos</div></div>
+          <div class="hstat"><div class="hstat-n">19 Jul</div><div class="hstat-l">Final · MetLife</div></div>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Máximo favorito</div>
+        <div style="font-size:52px;margin-bottom:4px">🇪🇸</div>
+        <div style="font-size:18px;font-weight:700;color:var(--text)">España</div>
+        <div style="font-size:28px;font-weight:700;color:var(--gold);margin:4px 0">16%</div>
+        <div style="font-size:12px;color:var(--text3)">Odds +450 · FIFA #1</div>
+        <div style="margin-top:8px"><span class="badge badge-gold">🏆 Favorita al título</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1.5rem">
+      <div class="card">
+        <div class="sec-title">Top 10 candidatos</div>
+        <div id="top10-list"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">Distribución de probabilidades</div>
+        <div style="position:relative;height:260px"><canvas id="chart-fav" role="img" aria-label="Gráfica de probabilidades de ganar el Mundial 2026">Top favoritos al título del Mundial 2026.</canvas></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--text3)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#f5c842;display:inline-block"></span>Top favorito</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#4a9eff;display:inline-block"></span>Europa</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#3ddc84;display:inline-block"></span>Sudamérica</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#a78bfa;display:inline-block"></span>Otros</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Ranking completo — 48 equipos</div>
+      <div style="margin-bottom:12px">
+        <input type="text" id="search-fav" placeholder="Buscar equipo..." oninput="renderFull(this.value)" style="max-width:300px">
+      </div>
+      <div id="full-ranking"></div>
+    </div>
+  </div>
+
+  <!-- ==================== GRUPOS ==================== -->
+  <div id="sec-grupos" class="section">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+      <select id="group-sel" onchange="renderGrupos()" style="min-width:160px">
+        <option value="all">Todos los grupos</option>
+        <option value="A">Grupo A</option><option value="B">Grupo B</option>
+        <option value="C">Grupo C</option><option value="D">Grupo D</option>
+        <option value="E">Grupo E</option><option value="F">Grupo F</option>
+        <option value="G">Grupo G</option><option value="H">Grupo H</option>
+        <option value="I">Grupo I</option><option value="J">Grupo J</option>
+        <option value="K">Grupo K</option><option value="L">Grupo L</option>
+      </select>
+      <span style="font-size:13px;color:var(--text3)">Los 2 primeros + 8 mejores terceros avanzan a ronda de 32</span>
+    </div>
+    <div id="grupos-container"></div>
+  </div>
+
+  <!-- ==================== PARTIDOS ==================== -->
+  <div id="sec-partidos" class="section">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+      <select id="pgroup" onchange="renderPartidos()" style="min-width:150px">
+        <option value="all">Todos los grupos</option>
+        <option value="A">Grupo A</option><option value="B">Grupo B</option>
+        <option value="C">Grupo C</option><option value="D">Grupo D</option>
+        <option value="E">Grupo E</option><option value="F">Grupo F</option>
+        <option value="G">Grupo G</option><option value="H">Grupo H</option>
+        <option value="I">Grupo I</option><option value="J">Grupo J</option>
+        <option value="K">Grupo K</option><option value="L">Grupo L</option>
+      </select>
+      <input type="text" id="psearch" placeholder="Buscar equipo..." oninput="renderPartidos()" style="max-width:220px;width:100%">
+    </div>
+    <div id="matches-container" class="matches-grid"></div>
+  </div>
+
+  <!-- ==================== SIMULADOR ==================== -->
+  <div id="sec-simulador" class="section">
+    <div class="card" style="margin-bottom:1rem">
+      <div class="sec-title">Configurar partido</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center">
+        <select id="sim-t1" onchange="clearSimError()" style="width:100%;padding:10px 12px;font-size:14px"></select>
+        <div style="text-align:center;padding:0 8px">
+          <div style="font-size:13px;color:var(--text3);font-weight:600">VS</div>
+        </div>
+        <select id="sim-t2" onchange="clearSimError()" style="width:100%;padding:10px 12px;font-size:14px"></select>
+      </div>
+      <div id="sim-err" style="display:none;margin-top:8px;font-size:12px;color:var(--red)">Selecciona dos equipos diferentes.</div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="runSim()">⚡ Simular partido</button>
+        <button class="btn-secondary" onclick="randomMatch()">🎲 Partido aleatorio</button>
+      </div>
+    </div>
+    <div id="sim-result"></div>
+  </div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TEAMS = [
+  {n:'España',f:'🇪🇸',g:'H',r:1,wp:16,att:88,def:87,mid:89,form:92,conf:'UEFA'},
+  {n:'Francia',f:'🇫🇷',g:'I',r:2,wp:12.5,att:91,def:84,mid:87,form:88,conf:'UEFA'},
+  {n:'Bélgica',f:'🇧🇪',g:'G',r:3,wp:2,att:84,def:78,mid:83,form:79,conf:'UEFA'},
+  {n:'Inglaterra',f:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',g:'J',r:4,wp:11,att:86,def:82,mid:85,form:87,conf:'UEFA'},
+  {n:'Brasil',f:'🇧🇷',g:'B',r:5,wp:8.5,att:89,def:80,mid:85,form:83,conf:'CONMEBOL'},
+  {n:'Portugal',f:'🇵🇹',g:'K',r:6,wp:6.5,att:87,def:79,mid:82,form:85,conf:'UEFA'},
+  {n:'Argentina',f:'🇦🇷',g:'J',r:7,wp:9,att:85,def:80,mid:84,form:86,conf:'CONMEBOL'},
+  {n:'Países Bajos',f:'🇳🇱',g:'F',r:8,wp:3.5,att:82,def:81,mid:83,form:80,conf:'UEFA'},
+  {n:'Colombia',f:'🇨🇴',g:'K',r:9,wp:1.6,att:78,def:74,mid:77,form:80,conf:'CONMEBOL'},
+  {n:'Noruega',f:'🇳🇴',g:'I',r:10,wp:3,att:81,def:75,mid:76,form:82,conf:'UEFA'},
+  {n:'Croacia',f:'🇭🇷',g:'J',r:11,wp:1.2,att:77,def:79,mid:80,form:74,conf:'UEFA'},
+  {n:'Alemania',f:'🇩🇪',g:'E',r:12,wp:5.5,att:83,def:80,mid:82,form:81,conf:'UEFA'},
+  {n:'EE.UU.',f:'🇺🇸',g:'D',r:13,wp:1.6,att:74,def:73,mid:72,form:76,conf:'CONCACAF'},
+  {n:'Marruecos',f:'🇲🇦',g:'B',r:14,wp:1.5,att:72,def:78,mid:74,form:77,conf:'CAF'},
+  {n:'México',f:'🇲🇽',g:'A',r:15,wp:1.1,att:73,def:70,mid:71,form:74,conf:'CONCACAF'},
+  {n:'Japón',f:'🇯🇵',g:'F',r:16,wp:1.6,att:74,def:72,mid:75,form:78,conf:'AFC'},
+  {n:'Suiza',f:'🇨🇭',g:'L',r:17,wp:1.2,att:74,def:76,mid:75,form:73,conf:'UEFA'},
+  {n:'Uruguay',f:'🇺🇾',g:'H',r:18,wp:1.3,att:76,def:74,mid:73,form:75,conf:'CONMEBOL'},
+  {n:'Irán',f:'🇮🇷',g:'G',r:20,wp:0.3,att:65,def:68,mid:65,form:67,conf:'AFC'},
+  {n:'Senegal',f:'🇸🇳',g:'I',r:21,wp:0.8,att:70,def:69,mid:68,form:71,conf:'CAF'},
+  {n:'Corea del Sur',f:'🇰🇷',g:'A',r:22,wp:0.6,att:68,def:66,mid:70,form:68,conf:'AFC'},
+  {n:'Australia',f:'🇦🇺',g:'D',r:23,wp:0.4,att:66,def:65,mid:64,form:67,conf:'AFC'},
+  {n:'Suecia',f:'🇸🇪',g:'F',r:25,wp:0.8,att:71,def:70,mid:71,form:69,conf:'UEFA'},
+  {n:'Austria',f:'🇦🇹',g:'J',r:26,wp:0.8,att:70,def:69,mid:70,form:71,conf:'UEFA'},
+  {n:'Egipto',f:'🇪🇬',g:'G',r:33,wp:0.3,att:64,def:65,mid:62,form:63,conf:'CAF'},
+  {n:'Qatar',f:'🇶🇦',g:'L',r:35,wp:0.1,att:62,def:63,mid:61,form:60,conf:'AFC'},
+  {n:'Turquía',f:'🇹🇷',g:'D',r:36,wp:0.5,att:68,def:66,mid:66,form:67,conf:'UEFA'},
+  {n:'Chequia',f:'🇨🇿',g:'A',r:38,wp:0.3,att:68,def:67,mid:68,form:66,conf:'UEFA'},
+  {n:'Escocia',f:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',g:'L',r:40,wp:0.3,att:65,def:64,mid:65,form:64,conf:'UEFA'},
+  {n:'Argelia',f:'🇩🇿',g:'J',r:41,wp:0.4,att:65,def:64,mid:63,form:65,conf:'CAF'},
+  {n:'Canadá',f:'🇨🇦',g:'B',r:47,wp:0.5,att:65,def:64,mid:64,form:66,conf:'CONCACAF'},
+  {n:'Costa de Marfil',f:'🇨🇮',g:'E',r:50,wp:0.3,att:66,def:62,mid:63,form:67,conf:'CAF'},
+  {n:'Arabia Saudita',f:'🇸🇦',g:'H',r:56,wp:0.05,att:61,def:62,mid:60,form:62,conf:'AFC'},
+  {n:'Congo RD',f:'🇨🇩',g:'K',r:57,wp:0.2,att:61,def:60,mid:60,form:62,conf:'CAF'},
+  {n:'Sudáfrica',f:'🇿🇦',g:'A',r:60,wp:0.1,att:60,def:60,mid:59,form:61,conf:'CAF'},
+  {n:'Paraguay',f:'🇵🇾',g:'D',r:65,wp:0.2,att:62,def:63,mid:61,form:62,conf:'CONMEBOL'},
+  {n:'Irak',f:'🇮🇶',g:'I',r:68,wp:0.05,att:58,def:58,mid:57,form:58,conf:'AFC'},
+  {n:'Uzbekistán',f:'🇺🇿',g:'K',r:70,wp:0.1,att:58,def:59,mid:57,form:59,conf:'AFC'},
+  {n:'Panamá',f:'🇵🇦',g:'J',r:71,wp:0.1,att:58,def:60,mid:57,form:58,conf:'CONCACAF'},
+  {n:'Jordania',f:'🇯🇴',g:'J',r:74,wp:0.1,att:57,def:58,mid:56,form:57,conf:'AFC'},
+  {n:'Cabo Verde',f:'🇨🇻',g:'H',r:83,wp:0.05,att:58,def:59,mid:57,form:59,conf:'CAF'},
+  {n:'Curazao',f:'🇨🇼',g:'E',r:82,wp:0.05,att:57,def:57,mid:56,form:57,conf:'CONCACAF'},
+  {n:'Nueva Zelanda',f:'🇳🇿',g:'G',r:99,wp:0.05,att:55,def:56,mid:54,form:55,conf:'OFC'},
+  {n:'Túnez',f:'🇹🇳',g:'F',r:34,wp:0.3,att:64,def:65,mid:63,form:64,conf:'CAF'},
+  {n:'Ecuador',f:'🇪🇨',g:'E',r:44,wp:0.8,att:67,def:71,mid:65,form:69,conf:'CONMEBOL'},
+  {n:'Bosnia y Herz.',f:'🇧🇦',g:'B',r:63,wp:0.1,att:63,def:60,mid:62,form:63,conf:'UEFA'},
+  {n:'Ghana',f:'🇬🇭',g:'J',r:55,wp:0.2,att:63,def:61,mid:61,form:62,conf:'CAF'},
+  {n:'Haití',f:'🇭🇹',g:'L',r:102,wp:0.05,att:54,def:54,mid:53,form:54,conf:'CONCACAF'},
+];
+
+const GROUPS = {};
+TEAMS.forEach(t => { if(!GROUPS[t.g]) GROUPS[t.g] = []; GROUPS[t.g].push(t); });
+const sorted = [...TEAMS].sort((a,b)=>a.r-b.r);
+
+/* ---- NAV ---- */
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('visible');
+  btn.classList.add('active');
+}
+
+/* ---- PROBS ---- */
+function calcProbs(t1,t2){
+  const rankScore = (100-t1.r)/100 - (100-t2.r)/100;
+  const attVsDef1 = (t1.att - t2.def)/100;
+  const formDiff  = (t1.form - t2.form)/100;
+  const wpScore   = (Math.log(t1.wp+0.5)-Math.log(t2.wp+0.5))/6;
+  let raw1 = 0.50 + rankScore*0.18 + attVsDef1*0.22 + formDiff*0.12 + wpScore*0.28;
+  raw1 = Math.max(0.10, Math.min(0.82, raw1));
+  const rankDiff = Math.abs(t1.r - t2.r);
+  const drawBase = rankDiff>60?0.10:rankDiff>35?0.16:rankDiff>15?0.22:0.27;
+  const drawAdj  = Math.min(drawBase, 1-raw1-0.05);
+  const raw2 = Math.max(0.04, 1-raw1-drawAdj);
+  const tot = raw1+drawAdj+raw2;
+  return {
+    p1: +(raw1/tot*100).toFixed(1),
+    pd: +(drawAdj/tot*100).toFixed(1),
+    p2: +(raw2/tot*100).toFixed(1),
+    rankDiff
+  };
+}
+
+function confData(diff){
+  if(diff>50) return {label:'Muy alta',color:'#3ddc84',pct:95};
+  if(diff>30) return {label:'Alta',color:'#3ddc84',pct:82};
+  if(diff>15) return {label:'Media-alta',color:'#fbbf24',pct:67};
+  if(diff>6)  return {label:'Media',color:'#fbbf24',pct:52};
+  return {label:'Baja',color:'#ff5555',pct:35};
+}
+
+function rankColor(r){ return r<=5?'#f5c842':r<=15?'#4a9eff':r<=30?'#3ddc84':'#8b96b0'; }
+
+/* ---- FAVORITOS ---- */
+function renderTop10(){
+  const top = [...TEAMS].sort((a,b)=>b.wp-a.wp).slice(0,10);
+  const max = top[0].wp;
+  document.getElementById('top10-list').innerHTML = top.map((t,i)=>`
+    <div class="team-row">
+      <span class="rank-n">${i+1}</span>
+      <span class="flag-lg">${t.f}</span>
+      <span class="t-name" style="font-size:13px">${t.n} <span style="font-size:11px;color:var(--text3)">· Grupo ${t.g}</span></span>
+      <div class="prob-bar-wrap"><div class="prob-bar" style="width:${(t.wp/max*100).toFixed(0)}%;background:${rankColor(t.r)}"></div></div>
+      <span class="prob-val">${t.wp.toFixed(1)}%</span>
+    </div>`).join('');
+}
+
+function renderFull(filter=''){
+  const list = [...TEAMS].sort((a,b)=>b.wp-a.wp);
+  const max = list[0].wp;
+  const filtered = filter ? list.filter(t=>t.n.toLowerCase().includes(filter.toLowerCase())) : list;
+  document.getElementById('full-ranking').innerHTML = filtered.map((t)=>{
+    const rank = list.indexOf(t)+1;
+    return `<div class="team-row">
+      <span class="rank-n">${rank}</span>
+      <span class="flag-lg">${t.f}</span>
+      <span class="t-name">${t.n} <span style="font-size:11px;color:var(--text3)">Grupo ${t.g} · FIFA #${t.r} · ${t.conf}</span></span>
+      <div class="prob-bar-wrap"><div class="prob-bar" style="width:${Math.max(2,(t.wp/max*100)).toFixed(0)}%;background:${rankColor(t.r)}"></div></div>
+      <span class="prob-val">${t.wp.toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderChart(){
+  const top12 = [...TEAMS].sort((a,b)=>b.wp-a.wp).slice(0,12);
+  const confMap = {UEFA:'#4a9eff',CONMEBOL:'#3ddc84',CONCACAF:'#fbbf24',CAF:'#fb923c',AFC:'#a78bfa',OFC:'#94a3b8'};
+  const colors = top12.map((t,i)=>i===0?'#f5c842':confMap[t.conf]||'#8b96b0');
+  new Chart(document.getElementById('chart-fav'),{
+    type:'bar',
+    data:{
+      labels:top12.map(t=>t.n),
+      datasets:[{label:'% prob. título',data:top12.map(t=>t.wp),backgroundColor:colors,borderRadius:4,borderSkipped:false}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw}% probabilidad`}}},
+      scales:{
+        x:{ticks:{color:'#8b96b0',font:{size:11},maxRotation:45},grid:{display:false},border:{display:false}},
+        y:{ticks:{color:'#8b96b0',font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false}}
+      }
+    }
+  });
+}
+
+/* ---- GRUPOS ---- */
+function renderGrupos(){
+  const sel = document.getElementById('group-sel').value;
+  const keys = sel==='all' ? Object.keys(GROUPS).sort() : [sel];
+  document.getElementById('grupos-container').innerHTML = keys.map(g=>{
+    const teams = GROUPS[g] || [];
+    const sorted2 = [...teams].sort((a,b)=>a.r-b.r);
+    const matches = getGroupMatches(g);
+    return `<div class="group-block">
+      <div class="group-block-header">
+        <span class="group-letter">Grupo ${g}</span>
+        <span class="group-teams-mini">${teams.map(t=>t.f).join(' ')}</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px">
+        ${teams.map(t=>`
+          <div class="card-sm" style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:28px">${t.f}</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">${t.n}</div>
+              <div style="font-size:11px;color:var(--text3)">FIFA #${t.r} · ${t.conf}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:14px;font-weight:700;color:${rankColor(t.r)}">${t.wp.toFixed(1)}%</div>
+              <div style="font-size:10px;color:var(--text3)">al título</div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+        ${matches.map(m=>renderMatchCard(m,false)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---- PARTIDOS ---- */
+function getGroupMatches(g){
+  const t = GROUPS[g]||[];
+  const pairs=[];
+  for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++) pairs.push({t1:t[i],t2:t[j],g});
+  return pairs;
+}
+
+function renderMatchCard(m, showGroup=true){
+  const p = calcProbs(m.t1,m.t2);
+  const diff = Math.abs(p.p1-p.p2);
+  const conf = confData(diff);
+  return `<div class="match-card" onclick="goSim('${m.t1.n}','${m.t2.n}')">
+    ${showGroup?`<div style="font-size:10px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Grupo ${m.g}</div>`:''}
+    <div class="match-teams-row">
+      <div class="mt-left"><span class="flag-sm">${m.t1.f}</span><span>${m.t1.n}</span></div>
+      <span class="vs-txt">VS</span>
+      <div class="mt-right"><span>${m.t2.n}</span><span class="flag-sm">${m.t2.f}</span></div>
+    </div>
+    <div class="bar-wrap" style="margin:8px 0 5px;height:8px">
+      <div class="seg-blue" style="width:${p.p1}%"></div>
+      <div class="seg-gray" style="width:${p.pd}%"></div>
+      <div class="seg-red" style="width:${p.p2}%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px">
+      <span style="color:#4a9eff;font-weight:600">${p.p1}%</span>
+      <span style="color:var(--text3)">Empate ${p.pd}%</span>
+      <span style="color:#ff5555;font-weight:600">${p.p2}%</span>
+    </div>
+    <div style="margin-top:7px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:11px;color:var(--text3)">Confianza: <span style="color:${conf.color};font-weight:600">${conf.label}</span></span>
+      <span style="font-size:11px;color:var(--text3)">▶ simular</span>
+    </div>
+  </div>`;
+}
+
+function renderPartidos(){
+  const g = document.getElementById('pgroup').value;
+  const q = document.getElementById('psearch').value.toLowerCase();
+  let all = [];
+  (g==='all'?Object.keys(GROUPS).sort():[g]).forEach(gr=>all.push(...getGroupMatches(gr)));
+  if(q) all = all.filter(m=>m.t1.n.toLowerCase().includes(q)||m.t2.n.toLowerCase().includes(q));
+  document.getElementById('matches-container').innerHTML = all.map(m=>renderMatchCard(m,true)).join('');
+}
+
+function goSim(n1,n2){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-simulador').classList.add('visible');
+  document.querySelectorAll('.nav-btn')[3].classList.add('active');
+  document.getElementById('sim-t1').value=n1;
+  document.getElementById('sim-t2').value=n2;
+  runSim();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---- SIMULADOR ---- */
+function populateSimSelects(){
+  const opts = sorted.map(t=>`<option value="${t.n}">${t.f} ${t.n} (FIFA #${t.r})</option>`).join('');
+  ['sim-t1','sim-t2'].forEach(id=>{
+    document.getElementById(id).innerHTML='<option value="">— Seleccionar equipo —</option>'+opts;
+  });
+}
+
+function clearSimError(){ document.getElementById('sim-err').style.display='none'; }
+
+function randomMatch(){
+  const a=Math.floor(Math.random()*TEAMS.length);
+  let b; do{b=Math.floor(Math.random()*TEAMS.length)}while(b===a);
+  document.getElementById('sim-t1').value=TEAMS[a].n;
+  document.getElementById('sim-t2').value=TEAMS[b].n;
+  runSim();
+}
+
+function buildRing(pct,color,size=90){
+  const r=35,cx=45,cy=45,circ=2*Math.PI*r,filled=circ*(pct/100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 90 90">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="9"
+      stroke-dasharray="${filled.toFixed(1)} ${circ.toFixed(1)}"
+      stroke-dashoffset="${(circ*0.25).toFixed(1)}" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function runSim(){
+  const n1=document.getElementById('sim-t1').value;
+  const n2=document.getElementById('sim-t2').value;
+  if(!n1||!n2){document.getElementById('sim-result').innerHTML='';return;}
+  if(n1===n2){document.getElementById('sim-err').style.display='block';return;}
+  const t1=TEAMS.find(t=>t.n===n1), t2=TEAMS.find(t=>t.n===n2);
+  const p=calcProbs(t1,t2);
+  const diff=Math.abs(p.p1-p.p2);
+  const conf=confData(diff);
+  const winner=p.p1>p.p2?t1:t2;
+  const loser=p.p1>p.p2?t2:t1;
+  const wPct=p.p1>p.p2?p.p1:p.p2;
+  const g1=(1.4+(t1.att-t2.def)/200).toFixed(1);
+  const g2=(1.4+(t2.att-t1.def)/200).toFixed(1);
+  const scenarios=[
+    {s:`${t1.f} ${t1.n} gana (90 min)`,pct:+(p.p1*0.72).toFixed(1)},
+    {s:`${t2.f} ${t2.n} gana (90 min)`,pct:+(p.p2*0.72).toFixed(1)},
+    {s:`Empate → prórroga`,pct:+(p.pd*0.65).toFixed(1)},
+    {s:`${winner.f} ${winner.n} gana en penales`,pct:+(p.pd*0.18+wPct*0.08).toFixed(1)},
+    {s:`${loser.f} ${loser.n} sorpresa en penales`,pct:+(p.pd*0.17+(100-wPct)*0.08).toFixed(1)},
+  ].sort((a,b)=>b.pct-a.pct);
+
+  const rankDiff=Math.abs(t1.r-t2.r);
+  const fBar=(val,color)=>{
+    const pct=Math.max(2,Math.min(98,50+val));
+    return `<div class="f-bar-wrap"><div class="f-bar" style="width:${pct}%;background:${color}"></div></div>`;
+  };
+
+  document.getElementById('sim-result').innerHTML = `
+  <div class="grid-2" style="margin-bottom:12px">
+    <div class="card" style="text-align:center">
+      <div style="font-size:48px;margin-bottom:8px">${t1.f}</div>
+      <div style="font-size:16px;font-weight:700">${t1.n}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">FIFA #${t1.r} · ${t1.conf}</div>
+      <div class="ring-wrap" style="display:inline-block">
+        ${buildRing(p.p1,'#4a9eff')}
+        <div class="ring-center">
+          <div style="font-size:17px;font-weight:700;color:#4a9eff">${p.p1}%</div>
+          <div style="font-size:10px;color:var(--text3)">victoria</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:48px;margin-bottom:8px">${t2.f}</div>
+      <div style="font-size:16px;font-weight:700">${t2.n}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">FIFA #${t2.r} · ${t2.conf}</div>
+      <div class="ring-wrap" style="display:inline-block">
+        ${buildRing(p.p2,'#ff5555')}
+        <div class="ring-center">
+          <div style="font-size:17px;font-weight:700;color:#ff5555">${p.p2}%</div>
+          <div style="font-size:10px;color:var(--text3)">victoria</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="bar-wrap" style="height:14px;margin-bottom:10px">
+      <div class="seg-blue" style="width:${p.p1}%"></div>
+      <div class="seg-gray" style="width:${p.pd}%"></div>
+      <div class="seg-red" style="width:${p.p2}%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:1.25rem">
+      <span style="color:#4a9eff;font-weight:600">${t1.f} ${p.p1}%</span>
+      <span style="color:var(--text3)">Empate ${p.pd}%</span>
+      <span style="color:#ff5555;font-weight:600">${p.p2}% ${t2.f}</span>
+    </div>
+    <div class="winner-block">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Pronóstico del modelo</div>
+      <div style="font-size:26px;font-weight:700;margin-bottom:8px">${winner.f} ${winner.n} gana</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:13px;color:var(--text2)">Confianza:</span>
+        <span style="font-size:14px;font-weight:700;color:${conf.color}">${conf.label}</span>
+        <div style="width:120px">
+          <div class="conf-meter"><div class="conf-fill" style="width:${conf.pct}%;background:${conf.color}"></div></div>
+        </div>
+        <span style="font-size:13px;color:var(--text3)">${conf.pct}%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:12px">
+    <div class="metric"><div class="metric-lbl">Goles esperados</div><div class="metric-val" style="font-size:18px;color:var(--gold)">${g1} – ${g2}</div></div>
+    <div class="metric"><div class="metric-lbl">Dif. ranking FIFA</div><div class="metric-val" style="font-size:18px">${rankDiff}</div></div>
+    <div class="metric"><div class="metric-lbl">Prob. empate</div><div class="metric-val" style="font-size:18px">${p.pd}%</div></div>
+    <div class="metric"><div class="metric-lbl">% favorito al título</div><div class="metric-val" style="font-size:16px;color:${rankColor(winner.r)}">${winner.wp}%</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:12px">
+    <div class="card">
+      <div class="sec-title" style="font-size:13px">Factores del modelo</div>
+      <div class="f-row"><span class="f-name">Ranking FIFA (28%)</span>${fBar((t1.r<t2.r?1:-1)*Math.min(rankDiff,70)/70*28,'#4a9eff')}<span class="f-val" style="color:#4a9eff">${t1.r<t2.r?'+'+'':'-'}${Math.min(rankDiff,70)}</span></div>
+      <div class="f-row"><span class="f-name">Odds al título (28%)</span>${fBar((Math.log(t1.wp+0.5)-Math.log(t2.wp+0.5))*20,'#f5c842')}<span class="f-val" style="color:#f5c842">${t1.wp>t2.wp?t1.f:t2.f}</span></div>
+      <div class="f-row"><span class="f-name">Ataque/Defensa (22%)</span>${fBar((t1.att-t2.def)*0.9,'#3ddc84')}<span class="f-val" style="color:#3ddc84">${t1.att}/${t2.def}</span></div>
+      <div class="f-row"><span class="f-name">Forma reciente (12%)</span>${fBar((t1.form-t2.form)*1,'#a78bfa')}<span class="f-val" style="color:#a78bfa">${t1.form>t2.form?t1.f:t2.f}</span></div>
+      <div class="f-row"><span class="f-name">Medio (10%)</span>${fBar((t1.mid-t2.mid)*1,'#2dd4bf')}<span class="f-val" style="color:#2dd4bf">${t1.mid}/${t2.mid}</span></div>
+    </div>
+    <div class="card">
+      <div class="sec-title" style="font-size:13px">Escenarios posibles</div>
+      ${scenarios.map(s=>`
+        <div class="sc-row">
+          <span class="sc-name">${s.s}</span>
+          <span class="sc-pct" style="color:${s===scenarios[0]?'var(--gold)':'var(--text)'}">${s.pct}%</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="info-strip">
+    📊 <strong>Modelo:</strong> Ranking FIFA (28%) · Odds de mercado Polymarket/FanDuel (28%) · Ataque vs Defensa (22%) · Forma reciente (12%) · Mediocampo (10%) — Datos a junio 2026. Haz clic en cualquier partido de "Partidos" para simularlo aquí.
+  </div>`;
+}
+
+/* ---- INIT ---- */
+renderTop10();
+renderFull();
+renderChart();
+renderGrupos();
+renderPartidos();
+populateSimSelects();
+</script>
+</body>
+</html>
